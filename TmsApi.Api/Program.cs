@@ -31,7 +31,7 @@ namespace TmsApi.Api
     public class Program
 #pragma warning restore CA1050
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -59,6 +59,22 @@ namespace TmsApi.Api
                         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
                         RoleClaimType = ClaimTypes.Role,
                         NameClaimType = ClaimTypes.NameIdentifier
+                    };
+
+                    // SignalR: WebSocket connections pass JWT via query string
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnMessageReceived = context =>
+                        {
+                            var accessToken = context.Request.Query["access_token"];
+                            var path = context.HttpContext.Request.Path;
+                            if (!string.IsNullOrEmpty(accessToken) &&
+                                path.StartsWithSegments("/hubs"))
+                            {
+                                context.Token = accessToken;
+                            }
+                            return Task.CompletedTask;
+                        }
                     };
                 })
                 .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
@@ -345,7 +361,6 @@ namespace TmsApi.Api
             using (var scope = app.Services.CreateScope())
             {
                 var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
-                context.Database.EnsureCreated();
 
                 context.Database.Migrate();
 
@@ -461,7 +476,7 @@ namespace TmsApi.Api
                 // Seed identity roles and default users (admin, instructor)
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<TmsUser>>();
                 var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                DataSeeder.SeedIdentityAsync(userManager, roleManager).GetAwaiter().GetResult();
+                await DataSeeder.SeedIdentityAsync(userManager, roleManager);
             }
 
             app.Run();
