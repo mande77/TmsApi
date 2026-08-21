@@ -1,0 +1,43 @@
+<div class="card" [class.is-full]="isFull()">
+  <div class="card-top">
+    <h3>{{ course().title }}</h3>
+    <span class="badge">{{ course().code }}</span>
+  </div>
+
+  <p class="capacity">
+    Enrollment:
+    <strong>{{ course().enrollmentCount }} / {{ course().maxCapacity }}</strong>
+    @if (isFull()) {
+      <span class="badge badge-full">Full</span>
+    }
+  </p>
+
+  <div class="card-actions">
+    <a [routerLink]="['/courses', course().id]" class="btn-secondary btn-sm">
+      View Details
+    </a>
+
+    <!-- Not disabled when full: the server is the source of truth and
+         returns 409 ProblemDetails, which the error interceptor surfaces.
+         This makes the “enroll in a full course” demo observable. -->
+    <button
+      type="button"
+      class="btn-primary btn-sm"
+      [class.btn-full]="isFull()"
+      (click)="enrollClicked.emit(course())"
+    >
+      {{ isFull() ? 'Full' : 'Enroll' }}
+    </button>
+
+    @if (canDelete()) {
+      <button
+        type="button"
+        class="btn-danger btn-sm"
+        [class.confirming]="confirmingDelete()"
+        (click)="deleteClicked.emit(course())"
+      >
+        {{ confirmingDelete() ? 'Confirm?' : 'Delete' }}
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<div class="instructor-page">
+  <div class="dashboard-header">
+    <div>
+      <h2>Instructor Command Center</h2>
+      <p class="subtitle">
+        Course #{{ selectedCourseId }} · Real-time updates over SignalR
+        @if (liveState()) {
+          <span class="live-dot" [class.connected]="liveState() === 'connected'"></span>
+          {{ liveState() }}
+        }
+      </p>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <span class="kpi-value">{{ store.entities().length }}</span>
+        <span class="kpi-label">Total Enrollments</span>
+      </div>
+      <div class="kpi-card pending">
+        <span class="kpi-value">{{ store.pendingCount() }}</span>
+        <span class="kpi-label">Pending Approval</span>
+      </div>
+    </div>
+  </div>
+
+  @if (store.error()) {
+    <div class="alert alert-danger" role="alert">
+      {{ store.error() }}
+    </div>
+  }
+
+  <div class="chart-section">
+    @defer (on viewport; prefetch on idle(500)) {
+      <tms-analytics-chart [data]="store.entities()" />
+    } @placeholder {
+      <div class="skeleton-chart">Scroll down to view analytics...</div>
+    } @loading (minimum 500ms) {
+      <div class="spinner">Downloading chart engine...</div>
+    } @error {
+      <div class="error">Failed to load chart. Check your connection.</div>
+    }
+  </div>
+</div>

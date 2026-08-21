@@ -1,0 +1,56 @@
+<div class="login-page">
+  <div class="login-card">
+    <h2>Sign in to TMS</h2>
+    <p class="subtitle">Training Management System</p>
+
+    @if (errorMessage()) {
+      <div class="alert alert-danger" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          placeholder="admin@tms.local"
+          autocomplete="username"
+        />
+        @if (loginForm.controls.username.touched && loginForm.controls.username.errors?.['required']) {
+          <span class="error">Username is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Admin@Password1"
+          autocomplete="current-password"
+        />
+        @if (loginForm.controls.password.touched && loginForm.controls.password.errors?.['required']) {
+          <span class="error">Password is required.</span>
+        }
+      </div>
+
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          Signing in...
+        } @else {
+          Sign In
+        }
+      </button>
+    </form>
+
+    <p class="hint">
+      Demo credentials: <code>admin@tms.local</code> / <code>Admin@Password1</code>
+    </p>
+
+    <a routerLink="/student-dashboard" class="back-link">← Continue as guest</a>
+  </div>
+</div>

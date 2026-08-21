@@ -1,0 +1,23 @@
+<header class="app-nav">
+  <a routerLink="/student-dashboard" class="brand">🎓 TMS</a>
+  <nav>
+    <a routerLink="/student-dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Catalog</a>
+    <a routerLink="/enroll" routerLinkActive="active">Enroll</a>
+    <a routerLink="/instructor-dashboard" routerLinkActive="active">Instructor</a>
+    <a routerLink="/enrollments" routerLinkActive="active">Enrollments</a>
+    <a routerLink="/courses/new" routerLinkActive="active">+ New Course</a>
+    <a routerLink="/grade-submission" routerLinkActive="active">Grades</a>
+  </nav>
+  <div class="nav-user">
+    @if (auth.currentUser(); as user) {
+      <span class="user-chip">{{ user.displayName }} · {{ user.role }}</span>
+      <button class="btn-link" (click)="onLogout()">Logout</button>
+    } @else {
+      <a routerLink="/login" routerLinkActive="active">Login</a>
+    }
+  </div>
+</header>
+
+<main class="app-main">
+  <router-outlet></router-outlet>
+</main>

@@ -1,0 +1,65 @@
+<div class="detail-page">
+  @if (isLoading()) {
+    <div class="spinner">Loading course details...</div>
+  } @else if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">{{ errorMessage() }}</div>
+  } @else if (course(); as course) {
+    <div class="detail-card">
+      <div class="detail-header">
+        <h1>{{ course.title }}</h1>
+        <span class="badge">{{ course.code }}</span>
+        @if (isFull()) {
+          <span class="badge badge-full">Full</span>
+        }
+      </div>
+
+      <dl class="detail-grid">
+        <div>
+          <dt>Course ID</dt>
+          <dd>{{ course.id }}</dd>
+        </div>
+        <div>
+          <dt>Enrollment Capacity</dt>
+          <dd>{{ course.enrollmentCount }} / {{ course.maxCapacity }}</dd>
+        </div>
+        <div>
+          <dt>Available Slots</dt>
+          <dd>{{ course.maxCapacity - course.enrollmentCount }}</dd>
+        </div>
+      </dl>
+
+      @if (course.links?.length) {
+        <div class="links">
+          <h3>HATEOAS Links</h3>
+          <ul>
+            @for (link of course.links; track link.href) {
+              <li>
+                <code>{{ link.method }}</code>
+                {{ link.rel }} — {{ link.href }}
+              </li>
+            }
+          </ul>
+        </div>
+      }
+
+      <div class="actions">
+        <a routerLink="/courses/{{ course.id }}/edit" class="btn-secondary">✏️ Edit Course</a>
+        <button
+          type="button"
+          class="btn-danger"
+          [disabled]="isDeleting()"
+          (click)="onDelete()"
+        >
+          @if (isDeleting()) {
+            Deleting...
+          } @else if (confirmDelete()) {
+            ⚠️ Confirm Delete?
+          } @else {
+            🗑️ Delete Course
+          }
+        </button>
+        <a routerLink="/student-dashboard" class="btn-back">← Back to Dashboard</a>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,81 @@
+<div class="enroll-page">
+  <h2>Course Enrollment</h2>
+  <p class="muted">Enroll in a course — full courses are rejected by the server (409 ProblemDetails).</p>
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <div class="enroll-card">
+    @if (isLoadingCourses()) {
+      <div class="spinner">Loading available courses...</div>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+
+        <div class="form-field">
+          <label for="courseId">Course</label>
+          <select id="courseId" formControlName="courseId">
+            @for (course of courses(); track course.id) {
+              <option [value]="course.id">
+                {{ course.code }} — {{ course.title }}
+              </option>
+            }
+          </select>
+          @if (selectedCourseFull()) {
+            <span class="error">This course is already at maximum capacity.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="studentId">Student ID</label>
+          <input
+            id="studentId"
+            formControlName="studentId"
+            placeholder="STU-1234"
+          />
+          @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+            <span class="error">Enter a valid Student ID (STU-0000)</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="term">Term</label>
+          <select id="term" formControlName="term">
+            <option value="Fall 2026">Fall 2026</option>
+            <option value="Spring 2027">Spring 2027</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="notes">Notes</label>
+          <textarea id="notes" formControlName="notes" rows="3"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button
+            type="submit"
+            class="btn-primary"
+            [disabled]="form.invalid || isSubmitting()"
+          >
+            @if (isSubmitting()) {
+              Submitting...
+            } @else {
+              Confirm Enrollment
+            }
+          </button>
+
+          <a routerLink="/student-dashboard" class="btn-cancel">Cancel</a>
+        </div>
+
+      </form>
+    }
+  </div>
+</div>

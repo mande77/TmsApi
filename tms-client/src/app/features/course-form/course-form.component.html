@@ -1,0 +1,87 @@
+<div class="course-form-container">
+  <h2>
+    @if (isEditMode()) {
+      Edit Course #{{ id() }}
+    } @else {
+      Create New Course
+    }
+  </h2>
+
+  @if (isLoading()) {
+    <div class="spinner">Loading course data...</div>
+  }
+
+  <!-- Error Alert from API/Service (RFC 7807 detail) -->
+  @if (errorMessage()) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="courseForm" (ngSubmit)="onSubmit()">
+    <!-- 1. Course Title -->
+    <div class="form-field">
+      <label for="title">Course Title</label>
+      <input
+        id="title"
+        type="text"
+        formControlName="title"
+        placeholder="e.g. Database Systems"
+      />
+      @if (courseForm.controls.title.touched && courseForm.controls.title.errors?.['required']) {
+        <span class="error">Course title is required.</span>
+      }
+      @if (courseForm.controls.title.touched && courseForm.controls.title.errors?.['minlength']) {
+        <span class="error">Title must be at least 5 characters long.</span>
+      }
+    </div>
+
+    <!-- 2. Course Code -->
+    <div class="form-field">
+      <label for="code">Course Code</label>
+      <input
+        id="code"
+        type="text"
+        formControlName="code"
+        placeholder="CSE-101"
+      />
+      @if (courseForm.controls.code.touched && courseForm.controls.code.errors?.['required']) {
+        <span class="error">Course code is required.</span>
+      }
+      @if (courseForm.controls.code.touched && courseForm.controls.code.errors?.['pattern']) {
+        <span class="error">Format must be 3 uppercase letters, a hyphen, and 3 numbers (e.g. CSE-101).</span>
+      }
+    </div>
+
+    <!-- 3. Max Capacity -->
+    <div class="form-field">
+      <label for="maxCapacity">Maximum Capacity</label>
+      <input
+        id="maxCapacity"
+        type="number"
+        formControlName="maxCapacity"
+      />
+      @if (courseForm.controls.maxCapacity.touched && courseForm.controls.maxCapacity.errors?.['required']) {
+        <span class="error">Capacity is required.</span>
+      }
+      @if (courseForm.controls.maxCapacity.touched && courseForm.controls.maxCapacity.errors?.['min']) {
+        <span class="error">Capacity must be at least 1.</span>
+      }
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="form-actions">
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        @if (isSubmitting()) {
+          Saving...
+        } @else if (isEditMode()) {
+          Save Changes
+        } @else {
+          Create Course
+        }
+      </button>
+
+      <a routerLink="/student-dashboard" class="btn-cancel">Cancel</a>
+    </div>
+  </form>
+</div>
