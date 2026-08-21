@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using System.Text;
+using System.Security.Claims;
 using Asp.Versioning;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
@@ -12,10 +13,12 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
+using TmsApi.Api.Authorization;
 using TmsApi.Api.Filters;
 using TmsApi.Api.Hubs; // 👈 SignalR Hub Namespace ተጨምሯል
 using TmsApi.Api.Middleware;
 using TmsApi.Api.RateLimiting;
+using Microsoft.AspNetCore.Authorization;
 using TmsApi.Application.Interfaces;
 using TmsApi.Domain.Entities;
 using TmsApi.Infrastructure.Persistence;
@@ -53,12 +56,21 @@ namespace TmsApi.Api
                         ValidateIssuerSigningKey = true,
                         ValidIssuer = builder.Configuration["Jwt:Issuer"],
                         ValidAudience = builder.Configuration["Jwt:Audience"],
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+                        RoleClaimType = ClaimTypes.Role,
+                        NameClaimType = ClaimTypes.NameIdentifier
                     };
                 })
                 .AddScheme<AuthenticationSchemeOptions, TrainingAuthHandler>("Training", null);
 
             builder.Services.AddAuthorization();
+
+            // Resource-based authorization: Instructors can only edit their own courses
+            builder.Services.AddAuthorizationBuilder()
+                .AddPolicy("CanEditCourse", policy =>
+                    policy.Requirements.Add(new CourseInstructorRequirement()));
+
+            builder.Services.AddSingleton<IAuthorizationHandler, CourseInstructorHandler>();
 
             builder.Services.AddIdentityCore<TmsUser>(options =>
             {
@@ -165,6 +177,14 @@ namespace TmsApi.Api
                     opt.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
                 });
 
+                // Auth endpoint limiter: max 5 login attempts per minute
+                options.AddFixedWindowLimiter("AuthLimiter", opt =>
+                {
+                    opt.PermitLimit = 5;
+                    opt.Window = TimeSpan.FromMinutes(1);
+                    opt.QueueLimit = 0;
+                });
+
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
                 options.OnRejected = async (context, ct) =>
                 {
@@ -252,6 +272,18 @@ namespace TmsApi.Api
 
             app.UseMiddleware<RequestLoggingMiddleware>();
             app.UseMiddleware<V1DeprecationMiddleware>();
+
+            // Security response headers
+            app.Use(async (context, next) =>
+            {
+                context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+                context.Response.Headers.Append("X-Frame-Options", "DENY");
+                context.Response.Headers.Append("Referrer-Policy", "strict-origin-when-cross-origin");
+                context.Response.Headers.Append(
+                    "Content-Security-Policy",
+                    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';");
+                await next();
+            });
 
             if (app.Environment.IsDevelopment())
             {

@@ -1,9 +1,11 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 export interface TmsUser {
+  email: string;
   displayName: string;
   role: string;
 }
@@ -13,16 +15,22 @@ export interface LoginRequest {
   password: string;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+export interface AuthResponse {
+  accessToken: string;
+  refreshToken: string;
+}
+
+@Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private router = inject(Router);
 
-  // Client-side session state container
+  private accessToken = signal<string | null>(null);
   currentUser = signal<TmsUser | null>(null);
 
-  private accessToken: string | null = null;
+  getAccessToken(): string | null {
+    return this.accessToken();
+  }
 
   hasRole(role: string): boolean {
     const user = this.currentUser();
@@ -30,28 +38,32 @@ export class AuthService {
   }
 
   async login(credentials: LoginRequest): Promise<void> {
-    // 1. Authenticate and get tokens
-    const tokens = await firstValueFrom(
-      this.http.post<{ accessToken: string; refreshToken: string }>(
+    const res = await firstValueFrom(
+      this.http.post<AuthResponse>(
         `${environment.apiUrl}/v1/auth/login`,
         credentials
       )
     );
 
-    this.accessToken = tokens.accessToken;
+    this.accessToken.set(res.accessToken);
 
-    // 2. Fetch profile using the access token
-    const user = await firstValueFrom(
-      this.http.get<TmsUser>(`${environment.apiUrl}/v1/auth/me`, {
-        headers: new HttpHeaders({ Authorization: `Bearer ${this.accessToken}` })
-      })
-    );
+    // Decode user identity directly from JWT payload claims
+    const payload = JSON.parse(atob(res.accessToken.split('.')[1]));
+    const role =
+      payload['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'] ||
+      payload['role'] ||
+      'Student';
 
-    this.currentUser.set(user);
+    this.currentUser.set({
+      email: payload['email'] || payload['sub'] || '',
+      displayName: payload['FirstName'] || payload['email'] || 'User',
+      role
+    });
   }
 
   logout(): void {
-    this.accessToken = null;
+    this.accessToken.set(null);
     this.currentUser.set(null);
+    this.router.navigate(['/login']);
   }
 }

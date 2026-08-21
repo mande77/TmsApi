@@ -1,17 +1,23 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TmsApi.Application.DTOs;
 using TmsApi.Application.Interfaces;
+using TmsApi.Infrastructure.Persistence;
 
 namespace TmsApi.Api.Controllers;
 
 [ApiController]
 [Route("api/courses")]
 [Produces("application/json")]
+[Authorize(Roles = "Instructor,Admin")]
 public class CourseController(
     ICourseService courseService,
-    LinkGenerator linkGenerator
+    LinkGenerator linkGenerator,
+    TmsDbContext dbContext,
+    IAuthorizationService authorizationService
 ) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet("{id:int}", Name = nameof(GetCourseById))]
     public async Task<IActionResult> GetCourseById(
         int id,
@@ -59,6 +65,7 @@ public class CourseController(
     }
 
 
+    [AllowAnonymous]
     [HttpGet]
     public async Task<IActionResult> GetCourses(
         [FromQuery] PagedRequest request,
@@ -111,6 +118,7 @@ public class CourseController(
 
     [HttpPut("{id:int}")]
     [ProducesResponseType(typeof(CourseResponseDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> UpdateCourse(
@@ -126,6 +134,15 @@ public class CourseController(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "Course not found",
                 detail: $"Course with ID {id} does not exist."));
+        }
+
+        // Resource-based authorization: only the owning instructor or an admin may edit
+        var course = await dbContext.Courses.FindAsync(new object[] { id }, ct);
+        if (course != null)
+        {
+            var authResult = await authorizationService.AuthorizeAsync(User, course, "CanEditCourse");
+            if (!authResult.Succeeded)
+                return Forbid();
         }
 
         // Code change must not collide with a different course
@@ -146,6 +163,7 @@ public class CourseController(
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> DeleteCourse(
@@ -161,6 +179,15 @@ public class CourseController(
                 statusCode: StatusCodes.Status404NotFound,
                 title: "Course not found",
                 detail: $"Course with ID {id} does not exist."));
+        }
+
+        // Resource-based authorization: only the owning instructor or an admin may delete
+        var course = await dbContext.Courses.FindAsync(new object[] { id }, ct);
+        if (course != null)
+        {
+            var authResult = await authorizationService.AuthorizeAsync(User, course, "CanEditCourse");
+            if (!authResult.Succeeded)
+                return Forbid();
         }
 
         // Reject deletion while the course still has active enrollments.
