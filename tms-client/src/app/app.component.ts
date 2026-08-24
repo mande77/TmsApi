@@ -22,10 +22,10 @@ export class AppComponent implements OnInit {
   readonly auth = inject(AuthService);
 
   ngOnInit(): void {
-    // 1. ነባሪ የኮርስ ID (ለምሳሌ courseId = 1) በመስጠት መረጃዎችን መጫን
+    
     this.store.loadEnrollments(1);
 
-    // 2. Real-time SignalR sync ማስነሳት
+    
     this.store.listenForLiveUpdates(undefined);
   }
 
