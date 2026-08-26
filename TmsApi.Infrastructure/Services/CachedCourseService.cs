@@ -1,28 +1,13 @@
 using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Logging;
-using TmsApi.Domain.Entities;
+using TmsApi.Application.Interfaces;
 using TmsApi.Infrastructure.Caching;
 
 namespace TmsApi.Infrastructure.Services;
 
-public record CourseDto(int Id, string Title, string Code, int MaxCapacity);
-
-public interface ICourseService
-{
-    Task<Course?> GetByCodeAsync(string code, CancellationToken ct);
-    Task<List<Course>> GetAllAsync(CancellationToken ct);
-}
-
-public interface ICachedCourseService
-{
-    Task<CourseDto?> GetCourseAsync(string code, CancellationToken ct);
-    Task<List<CourseDto>> GetAllCoursesAsync(CancellationToken ct);
-    Task InvalidateCourseCacheAsync(CancellationToken ct);
-}
-
 public class CachedCourseService(
     HybridCache cache,
-    Application.Interfaces.ICourseService service,
+    ICourseService service,
     ILogger<CachedCourseService> logger) : ICachedCourseService
 {
     public async Task<CourseDto?> GetCourseAsync(string code, CancellationToken ct)
@@ -66,7 +51,9 @@ public class CachedCourseService(
                 logger.LogInformation("Cache MISS for {Key} fetching from DB", key);
 
                 var courses = await state.GetAllAsync(token);
-                return courses.Select(c => new CourseDto(c.Id, c.Title, c.Code, c.MaxCapacity)).ToList();
+                return courses
+                    .Select(c => new CourseDto(c.Id, c.Title, c.Code, c.MaxCapacity))
+                    .ToList();
             },
             tags: [CacheKeys.CoursesTag],
             cancellationToken: ct);

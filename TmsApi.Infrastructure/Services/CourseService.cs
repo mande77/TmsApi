@@ -6,11 +6,6 @@ using TmsApi.Infrastructure.Persistence;
 
 namespace TmsApi.Infrastructure.Services;
 
-/// <summary>
-/// Thrown when a course has enrollments and force-delete is not requested.
-/// </summary>
-public class CourseHasEnrollmentsException(string message) : Exception(message);
-
 public class CourseService : Application.Interfaces.ICourseService
 {
     private readonly TmsDbContext _context;
@@ -72,6 +67,7 @@ public class CourseService : Application.Interfaces.ICourseService
         };
 
         _context.Courses.Add(course);
+
         await _context.SaveChangesAsync(ct);
 
         _logger.LogInformation(
@@ -142,57 +138,13 @@ public class CourseService : Application.Interfaces.ICourseService
         };
     }
 
-    public async Task<CourseResponseDto?> UpdateAsync(
-        int id,
-        UpdateCourseRequest request,
-        CancellationToken ct)
+    public Task<CourseResponseDto?> UpdateAsync(int id, UpdateCourseRequest request, CancellationToken ct)
     {
-        var course = await _context.Courses.FindAsync(new object[] { id }, ct);
-        if (course is null)
-            return null;
-
-        course.Code = request.Code;
-        course.Title = request.Title;
-        course.MaxCapacity = request.MaxCapacity;
-
-        await _context.SaveChangesAsync(ct);
-
-        _logger.LogInformation(
-            "Updated course {CourseId} ({Code})",
-            course.Id,
-            course.Code);
-
-        return await GetByIdAsync(id, ct);
+        throw new NotImplementedException();
     }
 
-    public async Task<bool> DeleteAsync(
-        int id,
-        bool force = false,
-        CancellationToken ct = default)
+    public Task<bool> DeleteAsync(int id, bool force = false, CancellationToken ct = default)
     {
-        var course = await _context.Courses
-            .Include(c => c.Enrollments)
-            .FirstOrDefaultAsync(c => c.Id == id, ct);
-
-        if (course is null)
-            return false;
-
-        if (!force && course.Enrollments.Count > 0)
-            throw new CourseHasEnrollmentsException(
-                $"Course '{course.Code}' has {course.Enrollments.Count} active enrollment(s). Use ?force=true to delete anyway.");
-
-        if (force && course.Enrollments.Count > 0)
-            _context.Enrollments.RemoveRange(course.Enrollments);
-
-        _context.Courses.Remove(course);
-        await _context.SaveChangesAsync(ct);
-
-        _logger.LogInformation(
-            "Deleted course {CourseId} ({Code}), force={Force}",
-            course.Id,
-            course.Code,
-            force);
-
-        return true;
+        throw new NotImplementedException();
     }
 }
