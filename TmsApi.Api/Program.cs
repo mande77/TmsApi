@@ -28,7 +28,7 @@ using TmsApi.Infrastructure.Services;
 namespace TmsApi.Api
 {
 #pragma warning disable CA1050
-    public class Program
+    public partial class Program
 #pragma warning restore CA1050
     {
         public static async Task Main(string[] args)
@@ -278,7 +278,9 @@ namespace TmsApi.Api
             builder.Host.UseDefaultServiceProvider(options =>
             {
                 options.ValidateScopes = true;
-                options.ValidateOnBuild = true;
+                // Skip ValidateOnBuild in test environment to avoid
+                // conflicts when WebApplicationFactory swaps the DB provider
+                options.ValidateOnBuild = !builder.Environment.IsEnvironment("Testing");
             });
 
             var app = builder.Build();
@@ -362,7 +364,16 @@ namespace TmsApi.Api
             {
                 var context = scope.ServiceProvider.GetRequiredService<TmsDbContext>();
 
-                context.Database.Migrate();
+                // Only run relational migrations when using a real database provider
+                if (context.Database.IsRelational())
+                {
+                    context.Database.Migrate();
+                }
+                else
+                {
+                    // InMemory provider (used in tests) — just ensure schema exists
+                    context.Database.EnsureCreated();
+                }
 
                 if (!context.Students.Any())
                 {
@@ -474,9 +485,13 @@ namespace TmsApi.Api
                 }
 
                 // Seed identity roles and default users (admin, instructor)
-                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<TmsUser>>();
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-                await DataSeeder.SeedIdentityAsync(userManager, roleManager);
+                // Only seed identity users when using a real database (not InMemory tests)
+                if (context.Database.IsRelational())
+                {
+                    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<TmsUser>>();
+                    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                    await DataSeeder.SeedIdentityAsync(userManager, roleManager);
+                }
             }
 
             app.Run();
@@ -582,4 +597,9 @@ namespace TmsApi.Api
         {
         }
     }
+
+// Expose Program to WebApplicationFactory<Program> in TmsApi.Tests
+#pragma warning disable CA1050
+public partial class Program { }
+#pragma warning restore CA1050
 }
