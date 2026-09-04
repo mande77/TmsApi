@@ -1,51 +1,74 @@
-<div class="dashboard">
-  <div class="dashboard-header">
-    <div>
-      <h1>Welcome, {{ studentName() }}</h1>
-      <p class="muted">
-        Credits Earned:
-        <strong>{{ earnedCredits() }}</strong>
-        · Graduation Status:
-        <strong>{{ graduationStatus() }}</strong>
-      </p>
-    </div>
+<div class="student-dashboard">
 
-    <button class="btn-primary" (click)="registerForClass()">
-      Register for a Class (+3 credits)
-    </button>
+  <!-- ── Hero header ─────────────────────────────────────────────────────── -->
+  <div class="dash-hero">
+    <div class="hero-left">
+      <div class="hero-avatar">{{ studentName()[0] }}</div>
+      <div>
+        <h1>Welcome back, <span>{{ studentName() }}</span></h1>
+        <p class="hero-sub">Here's your learning overview for today</p>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card">
+        <span class="stat-value">{{ earnedCredits() }}</span>
+        <span class="stat-label">Credits Earned</span>
+      </div>
+      <div class="stat-card" [class.stat-eligible]="graduationStatus() === 'Eligible for Graduation'">
+        <span class="stat-value stat-value--sm">{{ graduationStatus() }}</span>
+        <span class="stat-label">Graduation Status</span>
+      </div>
+    </div>
   </div>
 
+  <!-- ── Alerts ──────────────────────────────────────────────────────────── -->
   @if (store.error(); as storeError) {
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon">⚠️</span>
       <span class="alert-msg">{{ storeError }}</span>
       @if (store.failedDeleteId(); as failedId) {
-        <button type="button" class="btn-danger btn-sm" (click)="forceDelete(failedId)">
-          Delete anyway (removes enrollments)
+        <button class="btn-sm btn-danger" (click)="forceDelete(failedId)">
+          Force delete
         </button>
       }
-      <button type="button" class="alert-close" (click)="dismissError()">×</button>
+      <button class="alert-close" (click)="dismissError()">✕</button>
     </div>
   }
 
   @if (enrollError()) {
-    <div class="alert alert-danger" role="alert">
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon">⚠️</span>
       <span>{{ enrollError() }}</span>
-      <button type="button" class="alert-close" (click)="enrollError.set('')">×</button>
+      <button class="alert-close" (click)="enrollError.set('')">✕</button>
     </div>
   }
 
-  <p class="muted">
-    <a routerLink="/enroll">Go To Enrollment Form</a>
-  </p>
-
-  <h2>Course Catalog</h2>
+  <!-- ── Catalog section ─────────────────────────────────────────────────── -->
+  <div class="section-header">
+    <div>
+      <h2>Course Catalog</h2>
+      <p class="section-sub">
+        {{ store.entities().length }} courses available
+        &nbsp;·&nbsp;
+        <a routerLink="/enroll">Enrollment Form</a>
+      </p>
+    </div>
+  </div>
 
   @if (store.isLoading()) {
-    <div class="spinner">Fetching courses from the server...</div>
-  } @else if (store.entities().length === 0 && store.error()) {
-    <div class="error">Could not load courses. Make sure your .NET API is running.</div>
+    <div class="loading-grid">
+      @for (i of [1,2,3,4,5,6]; track i) {
+        <div class="skeleton-card"></div>
+      }
+    </div>
+  } @else if (store.entities().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">📚</div>
+      <h3>No courses available</h3>
+      <p>Check back soon or contact your administrator.</p>
+    </div>
   } @else {
-    <div class="grid">
+    <div class="course-grid">
       @for (course of store.entities(); track course.id) {
         <tms-course-card
           [course]="course"
@@ -54,20 +77,19 @@
           (enrollClicked)="handleEnroll($event)"
           (deleteClicked)="handleDelete($event)"
         />
-      } @empty {
-        <p class="muted">No courses available.</p>
       }
     </div>
   }
 
+  <!-- ── Enroll feedback ─────────────────────────────────────────────────── -->
   @if (selectedCourse(); as picked) {
-    <p class="selection-hint" role="status">
-      Last enrollment request:
-      <strong>{{ picked.title }}</strong>
-      ({{ picked.code }})
+    <div class="enroll-toast" role="status">
       @if (isEnrolling()) {
-        <span class="badge">submitting…</span>
+        <span class="spinner-sm"></span> Enrolling in <strong>{{ picked.title }}</strong>…
+      } @else {
+        ✅ Enrollment request sent for <strong>{{ picked.title }}</strong>
       }
-    </p>
+    </div>
   }
+
 </div>

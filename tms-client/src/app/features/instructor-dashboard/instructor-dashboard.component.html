@@ -1,42 +1,111 @@
-<div class="instructor-page">
-  <div class="dashboard-header">
+<div class="instructor-dashboard">
+
+  <!-- ── Page header ───────────────────────────────────────────────────── -->
+  <div class="page-header">
     <div>
-      <h2>Instructor Command Center</h2>
-      <p class="subtitle">
-        Course #{{ selectedCourseId }} · Real-time updates over SignalR
-        @if (liveState()) {
-          <span class="live-dot" [class.connected]="liveState() === 'connected'"></span>
-          {{ liveState() }}
-        }
-      </p>
+      <h1>Instructor Command Center</h1>
+      <p class="page-sub">Manage enrollments, grades, and course activity</p>
     </div>
-    <div class="kpi-row">
-      <div class="kpi-card">
+    <div class="header-actions">
+      <div class="live-dot" [class.connected]="connectionState() === 'connected'"
+           [title]="'SignalR: ' + connectionState()">
+        <span class="dot"></span>
+        {{ connectionState() === 'connected' ? 'Live' : connectionState() }}
+      </div>
+      <a routerLink="/courses/new" class="btn-primary">➕ New Course</a>
+      <a routerLink="/grade-submission" class="btn-secondary">✏️ Submit Grades</a>
+    </div>
+  </div>
+
+  <!-- ── KPI cards ──────────────────────────────────────────────────────── -->
+  <div class="kpi-grid">
+    <div class="kpi-card kpi-total">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-body">
         <span class="kpi-value">{{ store.entities().length }}</span>
         <span class="kpi-label">Total Enrollments</span>
       </div>
-      <div class="kpi-card pending">
+    </div>
+    <div class="kpi-card kpi-pending">
+      <div class="kpi-icon">⏳</div>
+      <div class="kpi-body">
         <span class="kpi-value">{{ store.pendingCount() }}</span>
         <span class="kpi-label">Pending Approval</span>
       </div>
     </div>
+    <div class="kpi-card kpi-approved">
+      <div class="kpi-icon">✅</div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ approvedCount() }}</span>
+        <span class="kpi-label">Approved</span>
+      </div>
+    </div>
+    <div class="kpi-card kpi-rejected">
+      <div class="kpi-icon">❌</div>
+      <div class="kpi-body">
+        <span class="kpi-value">{{ rejectedCount() }}</span>
+        <span class="kpi-label">Rejected</span>
+      </div>
+    </div>
   </div>
 
+  <!-- ── Error banner ───────────────────────────────────────────────────── -->
   @if (store.error()) {
-    <div class="alert alert-danger" role="alert">
-      {{ store.error() }}
+    <div class="alert alert-error" role="alert">
+      <span class="alert-icon">⚠️</span>
+      <span>{{ store.error() }}</span>
     </div>
   }
 
-  <div class="chart-section">
+  <!-- ── Enrollment table ───────────────────────────────────────────────── -->
+  <div class="section-card">
+    <div class="section-head">
+      <h2>Enrollment Requests</h2>
+      @if (store.isLoading()) {
+        <span class="loading-badge">Loading…</span>
+      }
+    </div>
+
+    @if (store.isLoading()) {
+      <div class="table-skeleton">
+        @for (i of [1,2,3,4,5]; track i) {
+          <div class="skeleton-row"></div>
+        }
+      </div>
+    } @else if (store.entities().length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>No enrollment requests</h3>
+        <p>When students enroll in courses, requests will appear here.</p>
+      </div>
+    } @else {
+      <tms-enrollment-list />
+    }
+  </div>
+
+  <!-- ── Deferred analytics chart ───────────────────────────────────────── -->
+  <div class="section-card chart-section">
+    <div class="section-head">
+      <h2>Enrollment Analytics</h2>
+      <span class="badge-muted">Scroll to load</span>
+    </div>
     @defer (on viewport; prefetch on idle(500)) {
       <tms-analytics-chart [data]="store.entities()" />
     } @placeholder {
-      <div class="skeleton-chart">Scroll down to view analytics...</div>
+      <div class="chart-placeholder">
+        <div class="chart-placeholder-icon">📊</div>
+        <p>Scroll down to load analytics chart</p>
+      </div>
     } @loading (minimum 500ms) {
-      <div class="spinner">Downloading chart engine...</div>
+      <div class="chart-placeholder">
+        <span class="spinner"></span>
+        <p>Loading chart…</p>
+      </div>
     } @error {
-      <div class="error">Failed to load chart. Check your connection.</div>
+      <div class="chart-placeholder">
+        <p>⚠️ Failed to load chart.</p>
+      </div>
     }
   </div>
+
 </div>

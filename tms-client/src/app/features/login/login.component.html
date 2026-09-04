@@ -1,56 +1,107 @@
 <div class="login-page">
-  <div class="login-card">
-    <h2>Sign in to TMS</h2>
-    <p class="subtitle">Training Management System</p>
 
-    @if (errorMessage()) {
-      <div class="alert alert-danger" role="alert">
-        {{ errorMessage() }}
-      </div>
-    }
-
-    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
-      <div class="form-field">
-        <label for="username">Username</label>
-        <input
-          id="username"
-          type="text"
-          formControlName="username"
-          placeholder="admin@tms.local"
-          autocomplete="username"
-        />
-        @if (loginForm.controls.username.touched && loginForm.controls.username.errors?.['required']) {
-          <span class="error">Username is required.</span>
-        }
-      </div>
-
-      <div class="form-field">
-        <label for="password">Password</label>
-        <input
-          id="password"
-          type="password"
-          formControlName="password"
-          placeholder="Admin@Password1"
-          autocomplete="current-password"
-        />
-        @if (loginForm.controls.password.touched && loginForm.controls.password.errors?.['required']) {
-          <span class="error">Password is required.</span>
-        }
-      </div>
-
-      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
-        @if (isSubmitting()) {
-          Signing in...
-        } @else {
-          Sign In
-        }
-      </button>
-    </form>
-
-    <p class="hint">
-      Demo credentials: <code>admin@tms.local</code> / <code>Admin@Password1</code>
-    </p>
-
-    <a routerLink="/student-dashboard" class="back-link">← Continue as guest</a>
+  <!-- Left panel: branding -->
+  <div class="login-brand">
+    <div class="brand-inner">
+      <div class="brand-logo">🎓</div>
+      <h1 class="brand-title">TMS</h1>
+      <p class="brand-subtitle">Training Management System</p>
+      <ul class="brand-features">
+        <li><span class="feat-icon">📚</span> Browse &amp; enroll in courses</li>
+        <li><span class="feat-icon">📊</span> Track grades and progress</li>
+        <li><span class="feat-icon">🔔</span> Real-time enrollment updates</li>
+        <li><span class="feat-icon">🛡️</span> Role-based secure access</li>
+      </ul>
+    </div>
   </div>
+
+  <!-- Right panel: form -->
+  <div class="login-form-panel">
+    <div class="login-card">
+
+      <div class="card-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to continue to TMS</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon">⚠️</span>
+          {{ errorMessage() }}
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+
+        <div class="form-field">
+          <label for="username">Email / Username</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✉️</span>
+            <input
+              id="username"
+              type="text"
+              formControlName="username"
+              placeholder="admin@tms.local"
+              autocomplete="username"
+            />
+          </div>
+          @if (loginForm.controls.username.touched && loginForm.controls.username.errors?.['required']) {
+            <span class="field-error">Email is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="password">Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">🔒</span>
+            <input
+              id="password"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            />
+            <button type="button" class="toggle-pw" (click)="togglePassword()" tabindex="-1">
+              {{ showPassword() ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          @if (loginForm.controls.password.touched && loginForm.controls.password.errors?.['required']) {
+            <span class="field-error">Password is required.</span>
+          }
+        </div>
+
+        <button
+          type="submit"
+          class="btn-signin"
+          [disabled]="isSubmitting()"
+          [class.loading]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="spinner-sm"></span> Signing in…
+          } @else {
+            Sign In
+          }
+        </button>
+
+      </form>
+
+      <div class="demo-credentials">
+        <p class="demo-label">Demo accounts</p>
+        <div class="demo-grid">
+          <div class="demo-item">
+            <span class="role-badge role-admin">Admin</span>
+            <code>admin&#64;tms.local</code>
+            <code>Admin&#64;Password1</code>
+          </div>
+          <div class="demo-item">
+            <span class="role-badge role-instructor">Instructor</span>
+            <code>instructor&#64;tms.local</code>
+            <code>Instructor&#64;Pass1</code>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div>

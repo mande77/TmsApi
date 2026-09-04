@@ -369,11 +369,6 @@ namespace TmsApi.Api
                 {
                     context.Database.Migrate();
                 }
-                else
-                {
-                    // InMemory provider (used in tests) — just ensure schema exists
-                    context.Database.EnsureCreated();
-                }
 
                 if (!context.Students.Any())
                 {

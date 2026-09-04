@@ -1,43 +1,56 @@
-<div class="card" [class.is-full]="isFull()">
+<div class="course-card" [class.is-full]="isFull()">
+
   <div class="card-top">
-    <h3>{{ course().title }}</h3>
-    <span class="badge">{{ course().code }}</span>
+    <span class="course-code">{{ course().code }}</span>
+    @if (isFull()) {
+      <span class="badge-full">Full</span>
+    } @else {
+      <span class="badge-open">Open</span>
+    }
   </div>
 
-  <p class="capacity">
-    Enrollment:
-    <strong>{{ course().enrollmentCount }} / {{ course().maxCapacity }}</strong>
-    @if (isFull()) {
-      <span class="badge badge-full">Full</span>
-    }
-  </p>
+  <h3 class="course-title">
+    <a [routerLink]="['/courses', course().id]">{{ course().title }}</a>
+  </h3>
+
+  <div class="capacity-bar">
+    <div class="capacity-fill"
+         [style.width.%]="(course().enrollmentCount / course().maxCapacity) * 100"
+         [class.capacity-warn]="(course().enrollmentCount / course().maxCapacity) >= 0.8"
+         [class.capacity-full]="isFull()">
+    </div>
+  </div>
+
+  <div class="card-meta">
+    <span class="meta-item">
+      👥 {{ course().enrollmentCount }} / {{ course().maxCapacity }}
+    </span>
+    <span class="meta-item meta-seats"
+          [class.seats-low]="(course().maxCapacity - course().enrollmentCount) <= 3 && !isFull()">
+      {{ isFull() ? 'No seats' : (course().maxCapacity - course().enrollmentCount) + ' seats left' }}
+    </span>
+  </div>
 
   <div class="card-actions">
-    <a [routerLink]="['/courses', course().id]" class="btn-secondary btn-sm">
-      View Details
-    </a>
-
-    <!-- Not disabled when full: the server is the source of truth and
-         returns 409 ProblemDetails, which the error interceptor surfaces.
-         This makes the “enroll in a full course” demo observable. -->
     <button
       type="button"
-      class="btn-primary btn-sm"
+      class="btn-enroll"
       [class.btn-full]="isFull()"
       (click)="enrollClicked.emit(course())"
     >
-      {{ isFull() ? 'Full' : 'Enroll' }}
+      {{ isFull() ? '⛔ Course Full' : '✅ Enroll' }}
     </button>
 
     @if (canDelete()) {
       <button
         type="button"
-        class="btn-danger btn-sm"
+        class="btn-delete"
         [class.confirming]="confirmingDelete()"
         (click)="deleteClicked.emit(course())"
       >
-        {{ confirmingDelete() ? 'Confirm?' : 'Delete' }}
+        {{ confirmingDelete() ? '⚠️ Confirm?' : '🗑️' }}
       </button>
     }
   </div>
+
 </div>

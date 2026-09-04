@@ -43,10 +43,11 @@ public static class DataSeeder
         TmsDbContext context,
         CancellationToken ct = default)
     {
-
-        await context.Database.MigrateAsync(ct);
-
-
+        // Only run migrations on a real relational database
+        if (context.Database.IsRelational())
+        {
+            await context.Database.MigrateAsync(ct);
+        }
 
         if (await context.Courses.AnyAsync(ct))
         {

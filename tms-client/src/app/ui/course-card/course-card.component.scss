@@ -1,68 +1,170 @@
-.card {
+.course-card {
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  padding: 1.25rem;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1.25rem;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: box-shadow 0.2s, transform 0.15s;
 
   &:hover {
+    box-shadow: 0 4px 20px rgba(30,58,95,.1);
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
   }
 
   &.is-full {
-    border-left: 4px solid var(--danger);
+    border-color: #fca5a5;
+    background: #fff8f8;
   }
 }
 
+// ── Top row ───────────────────────────────────────────────────────────────
 .card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-
-  h3 {
-    margin: 0;
-    font-size: 1.05rem;
-    color: var(--text);
-  }
 }
 
-.capacity {
+.course-code {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+}
+
+.badge-full {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.badge-open {
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: #dcfce7;
+  color: #16a34a;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+// ── Title ─────────────────────────────────────────────────────────────────
+.course-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1e293b;
   margin: 0;
-  font-size: 0.9rem;
-  color: var(--text-muted);
+  line-height: 1.4;
 
-  strong {
-    color: var(--text);
+  a {
+    color: inherit;
+    text-decoration: none;
+    &:hover { color: #2563eb; text-decoration: underline; }
   }
 }
 
-.card-actions {
+// ── Capacity bar ──────────────────────────────────────────────────────────
+.capacity-bar {
+  height: 4px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.capacity-fill {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+  min-width: 4px;
+
+  &.capacity-warn { background: #f59e0b; }
+  &.capacity-full { background: #ef4444; }
+}
+
+// ── Meta ──────────────────────────────────────────────────────────────────
+.card-meta {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+}
+
+.meta-item {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+.meta-seats {
+  font-weight: 600;
+
+  &.seats-low { color: #dc2626; }
+}
+
+// ── Actions ───────────────────────────────────────────────────────────────
+.card-actions {
+  display: flex;
   gap: 0.5rem;
-  flex-wrap: wrap;
+  margin-top: 0.25rem;
 }
 
-button.confirming {
-  background: var(--warning);
-  animation: pulse 1s ease-in-out infinite;
-}
+.btn-enroll {
+  flex: 1;
+  padding: 0.55rem 1rem;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
 
-button.btn-full {
-  background: var(--text-muted);
-}
+  &:hover { background: #1d4ed8; }
 
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
+  &.btn-full {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: default;
+    &:hover { background: #e2e8f0; }
   }
-  50% {
-    opacity: 0.65;
+}
+
+.btn-delete {
+  padding: 0.55rem 0.75rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  color: #64748b;
+
+  &:hover {
+    background: #fee2e2;
+    border-color: #fca5a5;
+    color: #dc2626;
   }
+
+  &.confirming {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #92400e;
+    animation: pulse-warn 0.6s ease infinite alternate;
+  }
+}
+
+@keyframes pulse-warn {
+  from { box-shadow: 0 0 0 0 rgba(245,158,11,.3); }
+  to   { box-shadow: 0 0 0 5px rgba(245,158,11,.0); }
 }

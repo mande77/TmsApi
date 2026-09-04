@@ -22,11 +22,11 @@ export class AppComponent implements OnInit {
   readonly auth = inject(AuthService);
 
   ngOnInit(): void {
-    
-    this.store.loadEnrollments(1);
-
-    
-    this.store.listenForLiveUpdates(undefined);
+    // Only load enrollments and start live sync when user is authenticated
+    if (this.auth.currentUser()) {
+      this.store.loadEnrollments(1);
+      this.store.listenForLiveUpdates(undefined);
+    }
   }
 
   onLogout(): void {

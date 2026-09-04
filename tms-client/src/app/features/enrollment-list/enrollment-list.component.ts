@@ -28,7 +28,7 @@ export class EnrollmentListComponent implements OnInit {
   selectedCourseId = 1; 
 
   // ✅ 1. የ Column ስሞች ከ API JSON keys ጋር እንዲመሳሰሉ ተቀይረዋል
-  displayedColumns = ['id', 'studentId', 'courseId', 'status', 'enrolledAt', 'actions'];
+  displayedColumns = ['studentId', 'courseId', 'status', 'enrolledAt', 'actions'];
   dataSource = new MatTableDataSource<Enrollment>();
 
   readonly paginator = viewChild(MatPaginator);
